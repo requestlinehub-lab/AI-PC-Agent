@@ -16,5 +16,8 @@ A comprehensive, intelligent agent designed to run locally on your PC. It levera
             4. ## Usage
            
             5. Access the web dashboard at `http://127.0.0.1:5000`, enter the target GitHub repository URL, and initiate the security scan.
+           requests
            
-            6. 
+beautifulsoup4
+flask
+            7. 
