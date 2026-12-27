@@ -4,38 +4,32 @@ import re
 from bs4 import BeautifulSoup
 
 def analyze_repository(repo_url):
-                print(f"--- Analyzing {repo_url} ---")
-                try:
-                                    response = requests.get(repo_url)
-                                    if response.status_code == 200:
-                                                            print("Successfully connected. Scanning for patterns...")
-                                                            soup = BeautifulSoup(response.text, 'html.parser')
+      print(f"--- Analyzing {repo_url} ---")
+      try:
+                response = requests.get(repo_url)
+                if response.status_code == 200:
+                              soup = BeautifulSoup(response.text, 'html.parser')
+                              text_content = soup.get_text()
 
-            # Simple vulnerability check: look for hardcoded secrets or common issues
-                        text_content = soup.get_text()
+            # Security patterns to scan for
+                    patterns = {
+                                  "Google API Key": r'AIza[0-9A-Za-z-_]{35}',
+                                  "Stripe API Key": r'sk_live_[0-9a-zA-Z]{24}',
+                                  "AWS Access Key": r'AKIA[0-9A-Z]{16}',
+                                  "Private Key": r'-----BEGIN[ A-Z]*PRIVATE KEY-----'
+                }
 
-            # Placeholder for regex checks
-            potential_issues = []
-            if re.search(r'AIza[0-9A-Za-z-_]{35}', text_content):
-                                        potential_issues.append("Found potential Google API Key.")
-                                    if re.search(r'sk_live_[0-9a-zA-Z]{24}', text_content):
-                                                                potential_issues.append("Found potential Stripe API Key.")
+                    potential_issues = []
+                    for name, pattern in patterns.items():
+                                      if re.search(pattern, text_content):
+                                                            potential_issues.append(f"Found potential {name}")
 
-            if potential_issues:
-                                        print("Issues found:")
-                                        for issue in potential_issues:
-                                                                        print(f"- {issue}")
-            else:
-                print("No immediate vulnerabilities detected.")
+                                  if potential_issues:
+                                                    return "\n".join(potential_issues)
+      else:
+                        return "No immediate vulnerabilities detected."
 else:
-            print(f"Failed to access repository. Status: {response.status_code}")
+            return f"Failed to access repository. Status: {response.status_code}"
 except Exception as e:
-        print(f"An error occurred: {e}")
-
-if __name__ == "__main__":
-                print("AI Coding Agent Dashboard Initialized")
-    url = input("Enter the GitHub repository URL to scan: ")
-    if url.startswith("http"):
-                        analyze_repository(url)
-else:
-        print("Invalid URL format.")
+          return f"An error occurred: {str(e)}"
+  
