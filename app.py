@@ -17,6 +17,7 @@ HTML_TEMPLATE = '''
                                             {% endif %}
                                             </body>
                                             </html>
+                                                return render_template_string(HTML_TEMPLATE, result=result)
                                             '''
 
 @app.route('/', methods=['GET', 'POST'])
